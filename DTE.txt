@@ -1,0 +1,37 @@
+DTE (concise definitions and actionable items)
+
+- DTE = Data, Tools, Environment
+
+- Data: CC GENERAL.csv
+  - Description: anonymized credit-card customer behavioral features (balances, purchases, cash advances, payments, credit limit, tenure).
+  - Actionables: remove `CUST_ID`, fill missing with median, treat heavy skew via log(1+x) for `BALANCE`, `CASH_ADVANCE`, `PURCHASES` if needed, detect outliers via z-score or IQR and optionally cap.
+
+- Tools: Python packages and files required
+  - Core libs: `pandas`, `numpy`, `scikit-learn`, `joblib` (model artifacts), `streamlit` (UI), `plotly` (visuals).
+  - Files produced: `artifacts/kmeans_model.joblib`, `artifacts/scaler.joblib`, `artifacts/clustered_cc_general.csv`, `app.py`, `train.py`, `README.md`.
+
+- Environment: reproducible runtime and execution
+  - Python 3.8+ recommended.
+  - Install from `requirements.txt`.
+  - Keep `CC GENERAL.csv` in the project root.
+
+- DTE: Preprocessing steps (crisp)
+  1. Drop `CUST_ID` (no clustering signal).
+  2. Fill missing values with median per column.
+  3. For features with heavy positive skew (`BALANCE`, `CASH_ADVANCE`, `PURCHASES`, `PAYMENTS`), use `log1p` if visualization or KMeans quality suffers.
+  4. Scale all numeric features with `StandardScaler`.
+  5. Optionally remove rows with extreme z-score (>3) for sensitive analyses.
+
+- DTE: Model & evaluation (crisp)
+  1. Try K range 2..10; use Elbow (inertia) and Silhouette to choose K.
+  2. Fit final `KMeans(n_clusters=K, random_state=42)` on scaled features.
+  3. Save `scaler` and `kmeans` with `joblib`.
+  4. Add `Cluster` column to original dataframe for downstream reporting.
+
+- DTE: Deployment + UI (crisp)
+  1. Use `streamlit` as lightweight UI: upload dataset, choose `n_clusters`, run clustering, show PCA scatter and cluster profiles.
+  2. Provide download for clustered CSV and save artifacts on demand.
+
+- DTE: Monitoring & maintenance
+  - Retrain quarterly or when distribution drift detected.
+  - Track silhouette score over time and cluster sizes.
